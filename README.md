@@ -6,8 +6,8 @@ Tugas Besar Analisis Kompleksitas Algoritma, Semester Ganjil 2024/2025
 
 | NIM | Nama Lengkap |
 |---|---|
-| (isi NIM) | (isi nama) |
-| (isi NIM) | (isi nama) |
+| (1201230045) | (Muhammad armansyah setiawan) |
+
 
 > Catatan: studi kasus ini dipilih mandiri. Cocokkan dengan nomor soal di Bank Soal (pasangan algoritma, dataset, dan fitur) sebelum dikumpulkan. Nomor soal: (isi).
 
