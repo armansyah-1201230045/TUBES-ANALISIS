@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Urutkan Harga Berlian: Insertion Sort vs Merge Sort</title>
+<style>
+:root{--bg:#f6f7f9;--ink:#1c2430;--mut:#5d6877;--line:#d9dee5;--a:#b3261e;--b:#0b6e6e;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#12161c;--ink:#e8ecf1;--mut:#97a2b1;--line:#2c3541;--a:#ff8a80;--b:#5fd0c8;--card:#1a2029}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Georgia,serif}
+main{max-width:860px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 6px}p.s{color:var(--mut);margin:0 0 22px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+select,button{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink)}
+button{cursor:pointer;background:var(--ink);color:var(--bg);border-color:var(--ink)}button.o{background:var(--card);color:var(--ink)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+table{width:100%;border-collapse:collapse;background:var(--card);margin-bottom:18px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+.ia{color:var(--a)}.mb{color:var(--b)}pre{background:var(--card);border:1px solid var(--line);padding:10px;overflow-x:auto;font-size:.85rem}
+canvas{width:100%;height:320px;background:var(--card);border:1px solid var(--line)}
+</style></head><body><main>
+<h1>Urutkan harga berlian: Insertion Sort (iteratif) vs Merge Sort (rekursif)</h1>
+<p class="s">Data: kolom <code>price</code> dari dataset Diamonds (53.940 baris). Waktu hanya mengukur proses pengurutan.</p>
+<div class="bar">
+ <label for="n">Ukuran data</label>
+ <select id="n"><option>100</option><option>1000</option><option>5000</option><option selected>10000</option><option>50000</option><option>100000</option></select>
+ <button id="run">Jalankan perbandingan</button>
+ <button id="all" class="o">Uji semua ukuran dan gambar grafik</button>
+</div>
+<table><thead><tr><th>Algoritma</th><th>Waktu (ms)</th><th>10 harga terkecil</th><th>Terurut?</th></tr></thead>
+<tbody><tr><td class="ia">Insertion Sort (iteratif)</td><td id="ti">-</td><td id="si">-</td><td id="oi">-</td></tr>
+<tr><td class="mb">Merge Sort (rekursif)</td><td id="tm">-</td><td id="sm">-</td><td id="om">-</td></tr></tbody></table>
+<p id="msg" role="status" class="s">Pilih ukuran data lalu jalankan.</p>
+<canvas id="c" width="1600" height="640" aria-label="Grafik running time"></canvas>
+<script src="data.js"></script><script src="algorithms.js"></script>
+<script>
+const $=id=>document.getElementById(id),ok=a=>{for(let i=1;i<a.length;i++)if(a[i-1]>a[i])return false;return true};
+function one(n){const b=Algo.makeSample(DIAMOND_PRICES,n),x=b.slice(),y=b.slice();
+ const ti=Algo.timeIt(Algo.insertionSortIterative,x),tm=Algo.timeIt(Algo.mergeSortRecursive,y);return{n,ti,tm,x,y}}
+$("run").onclick=()=>{const r=one(+$("n").value);
+ $("ti").textContent=r.ti.toFixed(3);$("tm").textContent=r.tm.toFixed(3);
+ $("si").textContent=r.x.slice(0,10).join(", ");$("sm").textContent=r.y.slice(0,10).join(", ");
+ $("oi").textContent=ok(r.x)?"Ya":"Tidak";$("om").textContent=ok(r.y)?"Ya":"Tidak";
+ $("msg").textContent="Merge Sort "+(r.ti/r.tm).toFixed(1)+"x lebih cepat dari Insertion Sort pada n = "+r.n+".";};
+$("all").onclick=()=>{$("msg").textContent="Menguji... (n=100.000 bisa beberapa detik)";
+ setTimeout(()=>{const R=[100,1000,5000,10000,50000,100000].map(n=>{const r=one(n);return{n,ti:r.ti,tm:r.tm}});draw(R);
+ $("msg").textContent="Selesai. Sumbu x dan y berskala log.";},30)};
+function draw(R){const c=$("c"),g=c.getContext("2d"),W=c.width,H=c.height,P=70,cs=getComputedStyle(document.documentElement);
+ g.clearRect(0,0,W,H);g.font="22px Georgia";g.fillStyle=cs.getPropertyValue("--ink");g.strokeStyle=cs.getPropertyValue("--line");
+ const lx=Math.log10,xs=R.map(r=>lx(r.n)),ys=R.flatMap(r=>[lx(Math.max(r.ti,1e-3)),lx(Math.max(r.tm,1e-3))]);
+ const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.floor(Math.min(...ys)),y1=Math.ceil(Math.max(...ys));
+ const X=v=>P+(lx(v)-x0)/(x1-x0)*(W-P-30),Y=v=>H-P-(lx(Math.max(v,1e-3))-y0)/(y1-y0)*(H-P-30);
+ for(let k=y0;k<=y1;k++){g.beginPath();g.moveTo(P,Y(10**k));g.lineTo(W-30,Y(10**k));g.stroke();g.fillText(10**k+" ms",4,Y(10**k)+7)}
+ R.forEach(r=>{g.fillText(r.n,X(r.n)-25,H-30)});
+ [["ti","--a"],["tm","--b"]].forEach(([k,col])=>{g.strokeStyle=g.fillStyle=cs.getPropertyValue(col);g.lineWidth=4;g.beginPath();
+  R.forEach((r,i)=>{i?g.lineTo(X(r.n),Y(r[k])):g.moveTo(X(r.n),Y(r[k]))});g.stroke();R.forEach(r=>{g.beginPath();g.arc(X(r.n),Y(r[k]),6,0,7);g.fill()})});
+ g.fillStyle=cs.getPropertyValue("--a");g.fillText("Insertion Sort",P+10,40);g.fillStyle=cs.getPropertyValue("--b");g.fillText("Merge Sort",P+200,40);}
+</script></main></body></html>
